@@ -37,3 +37,9 @@
 
 # To exercise the brute-force correlation (110007):
 # - Paste an "authentication failed" line above 5+ times within 120 s.
+
+
+# ---- Lost client connection (rule 110008, EN / IT) ----
+2026-01-15 10:00:00.001 UTC [2001] FATAL:  connection to client lost
+2026-01-15 10:00:00.002 UTC [2002] FATALE:  connessione al client persa
+# Repeat five losses in a fresh logtest session to reach rule 110009.
