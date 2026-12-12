@@ -35,10 +35,14 @@ regardless of the server locale.
 | 110005 | 7 | Privilege / role change: `GRANT`/`REVOKE`/`CREATE ROLE` | T1098 |
 | 110006 | 0 | Declass routine app-SQL noise (constraint/duplicate-key/autovacuum) | — |
 | 110007 | 10 | Repeated auth failures = brute force (freq 5 / 120 s) | T1110 |
+| 110008 | 3 | One client connection lost (EN / IT) | — |
+| 110009 | 7 | Five lost client connections from the same agent in 60 s | — |
 
-Rule IDs use a dedicated **110000-110007** block to avoid clashes with other rulesets.
+Rule IDs use a dedicated **110000-110009** block to avoid clashes with other rulesets.
 
 ### False-positive handling
+
+- **110008 / 110009** retain isolated client connection losses for audit and escalate a burst as an availability event. Other FATAL and PANIC messages follow the original rules.
 
 - **110004 / 110005** use a negative lookahead so an echoed bind value or a `DETAIL:` /
   `Parameters:` line containing the word `DROP`/`GRANT` does **not** trigger — only the real

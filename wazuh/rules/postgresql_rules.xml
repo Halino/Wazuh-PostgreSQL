@@ -1,6 +1,6 @@
 <!--
   PostgreSQL rules for Wazuh (bilingual: English + Italian log messages).
-  Rule IDs 110000-110007 (a dedicated block to avoid clashes with other rulesets).
+  Rule IDs 110000-110009 (a dedicated block to avoid clashes with other rulesets).
   MITRE ATT&CK mappings included where applicable.
 -->
 <group name="postgresql,">
@@ -18,6 +18,23 @@
     <field name="level" type="pcre2">^(FATAL|FATALE|PANIC|PANICO)$</field>
     <description>PostgreSQL $(level) event: $(message)</description>
     <group>postgresql,</group>
+  </rule>
+
+  <!-- A FATAL lost-client message terminates one session. Keep it visible at
+       level 3 and escalate repeated losses from the same agent. -->
+  <rule id="110008" level="3">
+    <if_sid>110001</if_sid>
+    <field name="level" type="pcre2">^(FATAL|FATALE)$</field>
+    <field name="message" type="pcre2">^(connection to client lost|connessione al client persa)$</field>
+    <description>PostgreSQL: client connection lost.</description>
+    <group>postgresql_connection_lost,</group>
+  </rule>
+
+  <rule id="110009" level="7" frequency="5" timeframe="60">
+    <if_sid>110008</if_sid>
+    <if_matched_sid>110008</if_matched_sid>
+    <description>PostgreSQL: five client connections lost in 60 seconds.</description>
+    <group>postgresql_connection_burst,availability,</group>
   </rule>
 
   <!-- Authentication failed / permission denied (bilingual). -->
